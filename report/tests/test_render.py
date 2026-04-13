@@ -1,0 +1,82 @@
+from pathlib import Path
+
+from claude_report.metrics import Breakdown, BreakdownRow, HeadlineKpis, TimeSeries
+from claude_report.render import render_html, write_report
+
+
+def _headline(window: str, cost=None, sessions=None, tokens=None, loc=None, label=None) -> HeadlineKpis:
+    return HeadlineKpis(
+        window=window,
+        cost_usd=cost,
+        sessions=sessions,
+        tokens=tokens,
+        lines_of_code=loc,
+        label=label or window,
+    )
+
+
+def _sample_context() -> dict:
+    return {
+        "generated_at": "2026-04-12T09:00:00Z",
+        "horizon": "2026-02-01 → 2026-04-12 (71 days)",
+        "records_scanned": "1,234,567",
+        "headline": [
+            _headline("24h", cost=1.23, sessions=4, tokens=12345, loc=67, label="Last 24h"),
+            _headline("7d", cost=10.0, sessions=20, tokens=100000, loc=500, label="Last 7d"),
+            _headline("30d", label="Last 30d"),
+            _headline("all", cost=999.0, sessions=1000, tokens=5_000_000, loc=20000, label="All time"),
+        ],
+        "cost_by_model": Breakdown(
+            label="model",
+            total=11.23,
+            rows=[BreakdownRow(name="claude-opus-4-6", value=11.23, percent=100.0)],
+        ),
+        "tokens_by_type": Breakdown(label="type", total=0.0, rows=[]),
+        "lines_by_type": Breakdown(label="type", total=0.0, rows=[]),
+        "cost_over_time": TimeSeries(label="Cost (USD)", points=[]),
+        "sessions_over_time": TimeSeries(label="Sessions", points=[]),
+        "cost_by_model_svg": "<svg id='cbm'></svg>",
+        "tokens_by_type_svg": "<svg id='tbt'></svg>",
+        "cost_over_time_svg": "<svg id='cot'></svg>",
+        "sessions_over_time_svg": "<svg id='sot'></svg>",
+    }
+
+
+def test_render_html_includes_four_window_columns_and_meta():
+    html = render_html(_sample_context())
+
+    assert "Claude Code Usage Report" in html
+    assert "2026-04-12T09:00:00Z" in html
+    assert "Data horizon" in html
+    assert "Last 24h" in html
+    assert "Last 7d" in html
+    assert "Last 30d" in html
+    assert "All time" in html
+    assert "$1.23" in html
+    assert "$999.00" in html
+
+
+def test_render_html_renders_em_dash_for_none_values():
+    html = render_html(_sample_context())
+
+    # The "Last 30d" column has all-None values → 4 em-dashes just in that card.
+    assert html.count("—") >= 4
+
+
+def test_render_html_inlines_svg_charts_unescaped():
+    html = render_html(_sample_context())
+
+    assert "<svg id='cbm'></svg>" in html
+    assert "<svg id='cot'></svg>" in html
+
+
+def test_write_report_creates_file_and_latest_symlink(tmp_path):
+    output_dir = tmp_path / "reports"
+
+    path = write_report(_sample_context(), output_dir=str(output_dir))
+
+    assert Path(path).exists()
+    assert Path(path).read_text().startswith("<!doctype html>")
+    latest = output_dir / "latest.html"
+    assert latest.is_symlink()
+    assert latest.resolve() == Path(path).resolve()

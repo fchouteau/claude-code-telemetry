@@ -15,13 +15,18 @@ processors:
     limit_mib: 512
 
 exporters:
-  prometheus:
-    endpoint: 0.0.0.0:8889
-    send_timestamps: true
-    metric_expiration: 180m
-    enable_open_metrics: true
-  loki:
-    endpoint: http://loki:3100/loki/api/v1/push
+  file/metrics:
+    path: /data/metrics/current.jsonl
+    rotation:
+      max_days: 1
+      localtime: false
+    format: json
+  file/logs:
+    path: /data/logs/current.jsonl
+    rotation:
+      max_days: 1
+      localtime: false
+    format: json
 
 service:
   telemetry:
@@ -31,8 +36,8 @@ service:
     metrics:
       receivers: [otlp]
       processors: [memory_limiter, batch]
-      exporters: [prometheus]
+      exporters: [file/metrics]
     logs:
       receivers: [otlp]
       processors: [memory_limiter, batch]
-      exporters: [loki]
+      exporters: [file/logs]

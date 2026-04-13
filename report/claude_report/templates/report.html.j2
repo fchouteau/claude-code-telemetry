@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Claude Code Usage Report — {{ generated_at }}</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1a1a1a;
+    --muted: #6b7280;
+    --accent: #4c78a8;
+    --border: #e5e7eb;
+    --card-bg: #f9fafb;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  html, body { background: var(--bg); color: var(--fg); margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 32px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+  .meta { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+  .meta code { font-family: var(--mono); }
+  .windows { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+  .window { border: 1px solid var(--border); border-radius: 8px; padding: 16px; background: var(--card-bg); }
+  .window.all { border-color: var(--accent); }
+  .window h3 { margin: 0 0 12px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi { display: flex; justify-content: space-between; padding: 6px 0; }
+  .kpi .label { color: var(--muted); font-size: 13px; }
+  .kpi .value { font-family: var(--mono); font-size: 15px; font-weight: 600; }
+  .kpi .value.empty { color: var(--muted); font-weight: 400; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); font-size: 14px; }
+  th { color: var(--muted); font-weight: 500; }
+  td.num { font-family: var(--mono); text-align: right; }
+  .chart { margin: 8px 0 16px; }
+  .chart svg { max-width: 100%; height: auto; }
+  @media print {
+    main { padding: 0; }
+    .window, table { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Claude Code Usage Report</h1>
+  <div class="meta">
+    Generated <code>{{ generated_at }}</code> ·
+    Data horizon <code>{{ horizon }}</code> ·
+    Records scanned <code>{{ records_scanned }}</code>
+  </div>
+
+  <div class="windows">
+    {% for w in headline %}
+    <div class="window{% if w.window == 'all' %} all{% endif %}">
+      <h3>{{ w.label }}</h3>
+      <div class="kpi"><span class="label">Cost</span><span class="value{% if w.cost_usd is none %} empty{% endif %}">{% if w.cost_usd is none %}—{% else %}${{ "%.2f"|format(w.cost_usd) }}{% endif %}</span></div>
+      <div class="kpi"><span class="label">Sessions</span><span class="value{% if w.sessions is none %} empty{% endif %}">{% if w.sessions is none %}—{% else %}{{ w.sessions|thousands }}{% endif %}</span></div>
+      <div class="kpi"><span class="label">Tokens</span><span class="value{% if w.tokens is none %} empty{% endif %}">{% if w.tokens is none %}—{% else %}{{ w.tokens|thousands }}{% endif %}</span></div>
+      <div class="kpi"><span class="label">Lines of code</span><span class="value{% if w.lines_of_code is none %} empty{% endif %}">{% if w.lines_of_code is none %}—{% else %}{{ w.lines_of_code|thousands }}{% endif %}</span></div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <h2>Cost by model (last 30d)</h2>
+  <table>
+    <thead><tr><th>Model</th><th class="num">Cost (USD)</th><th class="num">% of total</th></tr></thead>
+    <tbody>
+      {% for row in cost_by_model.rows %}
+      <tr><td>{{ row.name }}</td><td class="num">${{ "%.2f"|format(row.value) }}</td><td class="num">{{ "%.1f"|format(row.percent) }}%</td></tr>
+      {% else %}
+      <tr><td colspan="3">No data</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="chart">{{ cost_by_model_svg|safe }}</div>
+
+  <h2>Tokens by type (last 30d)</h2>
+  <table>
+    <thead><tr><th>Type</th><th class="num">Tokens</th><th class="num">% of total</th></tr></thead>
+    <tbody>
+      {% for row in tokens_by_type.rows %}
+      <tr><td>{{ row.name }}</td><td class="num">{{ row.value|thousands }}</td><td class="num">{{ "%.1f"|format(row.percent) }}%</td></tr>
+      {% else %}
+      <tr><td colspan="3">No data</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="chart">{{ tokens_by_type_svg|safe }}</div>
+
+  <h2>Lines of code by type (last 30d)</h2>
+  <table>
+    <thead><tr><th>Type</th><th class="num">Lines</th></tr></thead>
+    <tbody>
+      {% for row in lines_by_type.rows %}
+      <tr><td>{{ row.name }}</td><td class="num">{{ row.value|thousands }}</td></tr>
+      {% else %}
+      <tr><td colspan="2">No data</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Cost over time (last 30d)</h2>
+  <div class="chart">{{ cost_over_time_svg|safe }}</div>
+
+  <h2>Sessions over time (last 30d)</h2>
+  <div class="chart">{{ sessions_over_time_svg|safe }}</div>
+</main>
+</body>
+</html>

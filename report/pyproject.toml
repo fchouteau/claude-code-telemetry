@@ -1,0 +1,35 @@
+[project]
+name = "claude-report"
+version = "0.2.0"
+description = "On-demand HTML reports for Claude Code telemetry, backed by Parquet files and DuckDB"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.1",
+    "typer>=0.12",
+    "jinja2>=3.1",
+    "matplotlib>=3.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+migrate = [
+    "requests>=2.32",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["claude_report"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+extraPaths = ["."]
+include = ["claude_report", "tests"]
