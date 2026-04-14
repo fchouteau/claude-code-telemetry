@@ -61,6 +61,13 @@
   </div>
 
   <h2>Cost by model (last 30d)</h2>
+  <div class="callout" style="border-left: 3px solid var(--muted); background: var(--card-bg); border-radius: 4px; padding: 12px 16px; margin-bottom: 12px; font-size: 13px; color: var(--muted);">
+    <strong>How this is computed</strong>
+    <ul style="margin: 6px 0 0 16px; padding: 0;">
+      <li><strong>Metric.</strong> Sums <code>claude_code.cost.usage</code> (reported in USD) over the last 30 days, grouped by the <code>model</code> attribute on each data point.</li>
+      <li><strong>% of total.</strong> Each row's share of the 30-day cost total, so you can see where spend concentrates.</li>
+    </ul>
+  </div>
   <table>
     <thead><tr><th>Model</th><th class="num">Cost (USD)</th><th class="num">% of total</th></tr></thead>
     <tbody>
@@ -74,6 +81,13 @@
   <div class="chart">{{ cost_by_model_svg|safe }}</div>
 
   <h2>Tokens by type (last 30d)</h2>
+  <div class="callout" style="border-left: 3px solid var(--muted); background: var(--card-bg); border-radius: 4px; padding: 12px 16px; margin-bottom: 12px; font-size: 13px; color: var(--muted);">
+    <strong>How this is computed</strong>
+    <ul style="margin: 6px 0 0 16px; padding: 0;">
+      <li><strong>Metric.</strong> Sums <code>claude_code.token.usage</code> over the last 30 days, grouped by the <code>type</code> attribute (<code>input</code>, <code>output</code>, <code>cacheCreation</code>, <code>cacheRead</code>).</li>
+      <li><strong>Cache reads dominate.</strong> Repeated cached-prefix reads typically account for most of the token volume here. See the <em>User Velocity</em> section below for a cache-excluded view of actual work delivered.</li>
+    </ul>
+  </div>
   <table>
     <thead><tr><th>Type</th><th class="num">Tokens</th><th class="num">% of total</th></tr></thead>
     <tbody>
@@ -87,6 +101,12 @@
   <div class="chart">{{ tokens_by_type_svg|safe }}</div>
 
   <h2>Lines of code by type (last 30d)</h2>
+  <div class="callout" style="border-left: 3px solid var(--muted); background: var(--card-bg); border-radius: 4px; padding: 12px 16px; margin-bottom: 12px; font-size: 13px; color: var(--muted);">
+    <strong>How this is computed</strong>
+    <ul style="margin: 6px 0 0 16px; padding: 0;">
+      <li><strong>Metric.</strong> Sums <code>claude_code.lines_of_code.count</code> over the last 30 days, grouped by the <code>type</code> attribute (typically <code>added</code> and <code>removed</code>).</li>
+    </ul>
+  </div>
   <table>
     <thead><tr><th>Type</th><th class="num">Lines</th></tr></thead>
     <tbody>
@@ -99,37 +119,97 @@
   </table>
 
   <h2>Cost over time (last 30d)</h2>
+  <div class="callout" style="border-left: 3px solid var(--muted); background: var(--card-bg); border-radius: 4px; padding: 12px 16px; margin-bottom: 12px; font-size: 13px; color: var(--muted);">
+    <strong>How this is computed</strong>
+    <ul style="margin: 6px 0 0 16px; padding: 0;">
+      <li><strong>Metric.</strong> Sums <code>claude_code.cost.usage</code> per day over the last 30 days. Each point on the line is one UTC calendar day.</li>
+    </ul>
+  </div>
   <div class="chart">{{ cost_over_time_svg|safe }}</div>
 
   <h2>Sessions over time (last 30d)</h2>
+  <div class="callout" style="border-left: 3px solid var(--muted); background: var(--card-bg); border-radius: 4px; padding: 12px 16px; margin-bottom: 12px; font-size: 13px; color: var(--muted);">
+    <strong>How this is computed</strong>
+    <ul style="margin: 6px 0 0 16px; padding: 0;">
+      <li><strong>Metric.</strong> Sums <code>claude_code.session.count</code> per day over the last 30 days. Each point on the line is one UTC calendar day.</li>
+    </ul>
+  </div>
   <div class="chart">{{ sessions_over_time_svg|safe }}</div>
 
   <h2>User Velocity (last 30d)</h2>
-  {% if velocity.global_peak %}
-  <div class="callout" style="border: 1px solid var(--accent); background: var(--card-bg); border-radius: 8px; padding: 12px 16px; margin-bottom: 12px;">
-    <strong>Global peak:</strong>
-    {{ velocity.global_peak.peak_tokens_per_hour|thousands }} tokens/hour
-    by {{ velocity.global_peak.user }}
+  <div class="callout" style="border-left: 3px solid var(--muted); background: var(--card-bg); border-radius: 4px; padding: 12px 16px; margin-bottom: 12px; font-size: 13px; color: var(--muted);">
+    <strong>How velocity is computed</strong>
+    <ul style="margin: 6px 0 0 16px; padding: 0;">
+      <li><strong>Token groups.</strong> Claude Code reports four token types. <em>Input + output</em> = the user's prompts and Claude's replies (the actual work delivered). <em>Cache creation</em> (<code>cacheCreation</code>) = tokens paid to write a prefix into cache on first use. <em>Cache read</em> (<code>cacheRead</code>) = tokens re-read from cache on later turns. Token velocity is computed on input + output only; cache columns are shown for context.</li>
+      <li><strong>Active hour count.</strong> The number of distinct wall-clock hours in which you had at least one input+output token (token table) or at least one cost data point (cost table). Sparse activity is the norm with Claude Code, so hours you weren't working aren't counted.</li>
+      <li><strong>Average.</strong> Total ÷ active hour count. Reflects throughput during hours you were actively working, not averaged across dead time.</li>
+      <li><strong>Peak.</strong> The highest sum in any sliding 1-hour window (not calendar-aligned). A burst that straddles 10:45–11:15 is counted in full. Peak ≥ average always.</li>
+    </ul>
   </div>
-  {% endif %}
+  <div style="display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;">
+    {% if velocity.global_peak_io %}
+    <div class="callout" style="border: 1px solid var(--accent); background: var(--card-bg); border-radius: 8px; padding: 12px 16px; flex: 1; min-width: 240px;">
+      <strong>Token peak:</strong>
+      {{ velocity.global_peak_io.peak_io_tokens_per_hour|thousands }} input+output tokens/hour
+      by {{ velocity.global_peak_io.user|anon }}
+    </div>
+    {% endif %}
+    {% if velocity.global_peak_cost %}
+    <div class="callout" style="border: 1px solid var(--accent); background: var(--card-bg); border-radius: 8px; padding: 12px 16px; flex: 1; min-width: 240px;">
+      <strong>Cost peak:</strong>
+      ${{ "%.2f"|format(velocity.global_peak_cost.peak_cost_usd_per_hour) }} /hour
+      by {{ velocity.global_peak_cost.user|anon }}
+    </div>
+    {% endif %}
+  </div>
+  <h3 style="font-size: 15px; margin: 16px 0 8px; color: var(--muted);">Token velocity</h3>
   <table>
     <thead>
       <tr>
         <th>User</th>
-        <th class="num">Total tokens</th>
-        <th class="num">Active hours</th>
-        <th class="num">Avg tokens/active-hour</th>
-        <th class="num">Peak tokens/hour</th>
+        <th class="num">Input + output tokens</th>
+        <th class="num">Cache creation tokens</th>
+        <th class="num">Cache read tokens</th>
+        <th class="num">Active hour count</th>
+        <th class="num">Avg input+output per hour</th>
+        <th class="num">Peak input+output per hour</th>
       </tr>
     </thead>
     <tbody>
       {% for u in velocity.users %}
       <tr>
-        <td>{{ u.user }}</td>
-        <td class="num">{{ u.total_tokens|thousands }}</td>
-        <td class="num">{{ "%.1f"|format(u.active_hours) }}</td>
-        <td class="num">{{ u.tokens_per_hour|thousands }}</td>
-        <td class="num">{{ u.peak_tokens_per_hour|thousands }}</td>
+        <td>{{ u.user|anon }}</td>
+        <td class="num">{{ u.io_tokens|thousands }}</td>
+        <td class="num">{{ u.cache_creation_tokens|thousands }}</td>
+        <td class="num">{{ u.cache_read_tokens|thousands }}</td>
+        <td class="num">{{ u.active_hour_count }}</td>
+        <td class="num">{{ u.avg_io_tokens_per_hour|thousands }}</td>
+        <td class="num">{{ u.peak_io_tokens_per_hour|thousands }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7">No data</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <h3 style="font-size: 15px; margin: 16px 0 8px; color: var(--muted);">Cost velocity</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>User</th>
+        <th class="num">Total cost (USD)</th>
+        <th class="num">Active hour count</th>
+        <th class="num">Avg cost per hour</th>
+        <th class="num">Peak cost per hour</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in velocity.users|sort(attribute='avg_cost_usd_per_hour', reverse=true) %}
+      <tr>
+        <td>{{ u.user|anon }}</td>
+        <td class="num">${{ "%.2f"|format(u.total_cost_usd) }}</td>
+        <td class="num">{{ u.cost_active_hour_count }}</td>
+        <td class="num">${{ "%.2f"|format(u.avg_cost_usd_per_hour) }}</td>
+        <td class="num">${{ "%.2f"|format(u.peak_cost_usd_per_hour) }}</td>
       </tr>
       {% else %}
       <tr><td colspan="5">No data</td></tr>

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -7,6 +8,13 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoes
 
 _TEMPLATE_DIR = Path(__file__).parent / "templates"
 _TEMPLATE_NAME = "report.html.j2"
+
+
+def _anon(email: str) -> str:
+    if not email:
+        return "user-????"
+    digest = hashlib.md5(email.encode("utf-8")).hexdigest()[:4]
+    return f"user-{digest}"
 
 
 _env = Environment(
@@ -17,6 +25,7 @@ _env = Environment(
     lstrip_blocks=True,
 )
 _env.filters["thousands"] = lambda v: f"{v:,.0f}"
+_env.filters["anon"] = _anon
 
 
 def render_html(context: dict) -> str:
