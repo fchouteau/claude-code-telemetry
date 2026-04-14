@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from claude_report.compaction import compact_stale
+from cctelemetry.report.compaction import compact_stale
 
 
 def _seed(dirpath: Path, name: str, content: str) -> Path:

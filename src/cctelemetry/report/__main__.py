@@ -21,6 +21,7 @@ from .metrics import (
 )
 from .render import write_report
 from .store import open_store
+from .velocity import user_velocity
 
 
 app = typer.Typer(add_completion=False, no_args_is_help=False)
@@ -67,6 +68,7 @@ def main(
             lbt = lines_of_code_by_type(store, window="30d")
             cot = cost_over_time(store, window="30d")
             sot = sessions_over_time(store, window="30d")
+            velocity = user_velocity(store, window="30d")
 
             horizon_row = store.sql(
                 "SELECT CAST(min(ts) AS TIMESTAMP), CAST(max(ts) AS TIMESTAMP), count(*) FROM metrics_events"
@@ -97,6 +99,7 @@ def main(
         "tokens_by_type_svg": horizontal_bar_svg(tbt, title="Tokens by type", unit="tokens"),
         "cost_over_time_svg": line_chart_svg(cot, title="Cost over time"),
         "sessions_over_time_svg": line_chart_svg(sot, title="Sessions over time"),
+        "velocity": velocity,
     }
 
     path = write_report(context, output_dir=cfg.output_dir)

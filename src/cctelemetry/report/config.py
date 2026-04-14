@@ -3,8 +3,8 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 
-DEFAULT_DATA_DIR = "../data"
-DEFAULT_OUTPUT_DIR = "../reports"
+DEFAULT_DATA_DIR = "./data"
+DEFAULT_OUTPUT_DIR = "./reports"
 DEFAULT_WINDOWS = "24h,7d,30d,all"
 
 

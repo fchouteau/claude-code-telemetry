@@ -2,8 +2,8 @@ import shutil
 
 import pytest
 
-from claude_report.metrics import HeadlineKpis, headline_kpis
-from claude_report.store import open_store
+from cctelemetry.report.metrics import HeadlineKpis, headline_kpis
+from cctelemetry.report.store import open_store
 
 
 @pytest.fixture
@@ -43,7 +43,7 @@ def test_headline_kpis_24h_filters_out_ancient_rows(store_with_metrics):
     assert result.cost_usd in (None, 0.0)
 
 
-from claude_report.metrics import Breakdown, BreakdownRow, cost_by_model
+from cctelemetry.report.metrics import Breakdown, BreakdownRow, cost_by_model
 
 
 def test_cost_by_model_returns_sorted_rows_with_percentages(store_with_metrics):
@@ -66,7 +66,7 @@ def test_breakdown_handles_empty(sample_data_dir):
     assert result.rows == []
 
 
-from claude_report.metrics import TimeSeries, cost_over_time
+from cctelemetry.report.metrics import TimeSeries, cost_over_time
 
 
 def test_cost_over_time_returns_daily_points(store_with_metrics):

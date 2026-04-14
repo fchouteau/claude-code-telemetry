@@ -1,6 +1,0 @@
-{
-  "venvPath": ".",
-  "venv": ".venv",
-  "extraPaths": ["."],
-  "include": ["claude_report", "tests"]
-}

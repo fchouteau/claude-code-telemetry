@@ -1,4 +1,4 @@
-from claude_report.config import Config, DEFAULT_DATA_DIR, DEFAULT_OUTPUT_DIR, DEFAULT_WINDOWS
+from cctelemetry.report.config import Config, DEFAULT_DATA_DIR, DEFAULT_OUTPUT_DIR, DEFAULT_WINDOWS
 
 
 def test_defaults_when_no_env_or_flags(monkeypatch):
@@ -40,6 +40,6 @@ def test_windows_csv_parses_and_strips_spaces():
 
 
 def test_defaults_constants_match_spec():
-    assert DEFAULT_DATA_DIR == "../data"
-    assert DEFAULT_OUTPUT_DIR == "../reports"
+    assert DEFAULT_DATA_DIR == "./data"
+    assert DEFAULT_OUTPUT_DIR == "./reports"
     assert DEFAULT_WINDOWS == "24h,7d,30d,all"

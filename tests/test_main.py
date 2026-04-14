@@ -2,7 +2,7 @@ import shutil
 
 from typer.testing import CliRunner
 
-from claude_report.__main__ import app
+from cctelemetry.report.__main__ import app
 
 
 runner = CliRunner()
@@ -33,6 +33,7 @@ def test_main_generates_report_end_to_end(tmp_path, fixtures_dir):
     html = latest.read_text()
     assert "Claude Code Usage Report" in html
     assert "All time" in html
+    assert "User Velocity" in html
 
 
 def test_main_generates_no_data_report_when_data_dir_is_empty(tmp_path):

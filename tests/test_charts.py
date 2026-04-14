@@ -1,5 +1,5 @@
-from claude_report.charts import horizontal_bar_svg, line_chart_svg
-from claude_report.metrics import Breakdown, BreakdownRow, TimeSeries
+from cctelemetry.report.charts import horizontal_bar_svg, line_chart_svg
+from cctelemetry.report.metrics import Breakdown, BreakdownRow, TimeSeries
 
 
 def test_horizontal_bar_svg_returns_inline_svg_with_labels():

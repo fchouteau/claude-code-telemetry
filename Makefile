@@ -22,12 +22,12 @@ clean: ## Stop the stack and delete all data
 	docker compose down -v
 
 report: ## Generate the latest HTML usage report
-	@cd report && uv run python -m claude_report
+	@uv run cctelemetry
 	@echo ""
 	@echo "Report: $(PWD)/reports/latest.html"
 
 test-report: ## Run unit tests for the report tool
-	@cd report && uv run pytest -v
+	@uv run pytest -v tests/
 
 help: ## Show this help
 	@grep -E '^[a-z][a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'

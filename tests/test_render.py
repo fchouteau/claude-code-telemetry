@@ -1,7 +1,8 @@
 from pathlib import Path
 
-from claude_report.metrics import Breakdown, BreakdownRow, HeadlineKpis, TimeSeries
-from claude_report.render import render_html, write_report
+from cctelemetry.report.metrics import Breakdown, BreakdownRow, HeadlineKpis, TimeSeries
+from cctelemetry.report.render import render_html, write_report
+from cctelemetry.report.velocity import VelocitySummary
 
 
 def _headline(window: str, cost=None, sessions=None, tokens=None, loc=None, label=None) -> HeadlineKpis:
@@ -39,6 +40,7 @@ def _sample_context() -> dict:
         "tokens_by_type_svg": "<svg id='tbt'></svg>",
         "cost_over_time_svg": "<svg id='cot'></svg>",
         "sessions_over_time_svg": "<svg id='sot'></svg>",
+        "velocity": VelocitySummary(window="30d", users=[], global_peak=None),
     }
 
 
@@ -68,6 +70,11 @@ def test_render_html_inlines_svg_charts_unescaped():
 
     assert "<svg id='cbm'></svg>" in html
     assert "<svg id='cot'></svg>" in html
+
+
+def test_render_html_includes_velocity_section():
+    html = render_html(_sample_context())
+    assert "User Velocity" in html
 
 
 def test_write_report_creates_file_and_latest_symlink(tmp_path):

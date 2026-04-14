@@ -1,7 +1,7 @@
 import shutil
 from pathlib import Path
 
-from claude_report.store import open_store
+from cctelemetry.report.store import open_store
 
 
 def _copy_fixture(fixtures_dir: Path, sample_data_dir: Path, name: str, dest_subdir: str, dest_name: str) -> None:
