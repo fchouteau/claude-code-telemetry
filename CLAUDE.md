@@ -1,7 +1,11 @@
 # Claude Code Telemetry Monitoring
 
-Self-hosted OpenTelemetry observability stack for Claude Code usage monitoring.
-Docker Compose stack with OTel Collector, Prometheus, Loki, and Grafana.
+Self-hosted telemetry collection and offline HTML reporting for Claude Code
+usage. A single OpenTelemetry Collector (run via Docker Compose) writes OTLP
+metrics and logs to JSONL files under `./data/`. The `cctelemetry` Python CLI
+compacts stale JSONL into ZSTD Parquet, queries the union with DuckDB, and
+renders a self-contained HTML report under `./reports/`. There is no Grafana,
+Prometheus, or Loki — reports are generated on demand.
 
 ## Interaction Rules
 
